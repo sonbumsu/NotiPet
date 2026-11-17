@@ -79,7 +79,7 @@ func notificationTests() {
     let json = LocalServerSource.message(from: Data(#"{"app":"터미널","body":"빌드 끝","sender":"CI","pet":"kurukuru"}"#.utf8))
     Check.that(json?.app == "터미널" && json?.body == "빌드 끝" && json?.sender == "CI" && json?.target == "kurukuru", "JSON body")
     let alt = LocalServerSource.message(from: Data(#"{"text":"hi","title":"A"}"#.utf8))
-    Check.that(alt?.body == "hi" && alt?.sender == "A" && alt?.app == "알림펫", "text/title aliases, default app")
+    Check.that(alt?.body == "hi" && alt?.sender == "A" && alt?.app == "노티펫", "text/title aliases, default app")
     Check.that(LocalServerSource.message(from: Data("그냥 글자".utf8))?.body == "그냥 글자", "plain text body")
     Check.that(LocalServerSource.message(from: Data()) == nil && LocalServerSource.message(from: Data(#"{"app":"x"}"#.utf8)) == nil,
                "empty body rejected")

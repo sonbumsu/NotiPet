@@ -46,7 +46,7 @@ final class MenuBarController: NSObject {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
             button.image = MenuBarIcon.make()
-            button.toolTip = "알림펫"
+            button.toolTip = "노티펫"
             button.action = #selector(statusButtonClicked)
             button.target = self
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -206,7 +206,7 @@ final class MenuBarController: NSObject {
 
         // ── Quit ──────────────────────────────────────────────────────────
         menu.addItem(.separator())
-        menu.addItem(withTitle: "알림펫 종료",
+        menu.addItem(withTitle: "노티펫 종료",
                      action: #selector(NSApplication.terminate(_:)),
                      keyEquivalent: "q")
 

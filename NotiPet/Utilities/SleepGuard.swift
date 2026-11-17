@@ -76,7 +76,7 @@ final class SleepGuard: ObservableObject {
     func menuItem(action: Selector) -> NSMenuItem {
         let item = NSMenuItem(title: "뚜껑 닫아도 깨어 있기", action: action, keyEquivalent: "")
         item.state = isOn ? .on : .off
-        item.toolTip = "뚜껑을 닫아도 맥이 잠들지 않아 알림·알람이 계속 와요. 배터리가 20% 아래로 떨어지거나 알림펫을 끄면 저절로 꺼져요."
+        item.toolTip = "뚜껑을 닫아도 맥이 잠들지 않아 알림·알람이 계속 와요. 배터리가 20% 아래로 떨어지거나 노티펫을 끄면 저절로 꺼져요."
         return item
     }
 
@@ -156,7 +156,7 @@ final class SleepGuard: ObservableObject {
         let rule = "\(user) ALL=(root) NOPASSWD: \(Constants.pmset) -a disablesleep 0, \(Constants.pmset) -a disablesleep 1"
         let shell = "tmp=$(/usr/bin/mktemp) && echo '\(rule)' > $tmp && /usr/sbin/visudo -cf $tmp"
             + " && /usr/bin/install -m 0440 -o root -g wheel $tmp \(Constants.rulePath); rc=$?; /bin/rm -f $tmp; exit $rc"
-        let source = "do shell script \"\(shell)\" with prompt \"알림펫이 뚜껑을 닫아도 잠들지 않게 하는 설정을 켜려고 해요.\" with administrator privileges"
+        let source = "do shell script \"\(shell)\" with prompt \"노티펫이 뚜껑을 닫아도 잠들지 않게 하는 설정을 켜려고 해요.\" with administrator privileges"
 
         var error: NSDictionary?
         NSAppleScript(source: source)?.executeAndReturnError(&error)

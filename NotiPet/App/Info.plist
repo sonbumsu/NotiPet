@@ -11,7 +11,7 @@
     <string>NotiPet</string>
 
     <key>CFBundleDisplayName</key>
-    <string>알림펫</string>
+    <string>노티펫</string>
 
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>

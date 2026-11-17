@@ -20,7 +20,7 @@ final class LocalServerSource: NotificationSource {
 
     private enum Constants {
         static let maxRequestSize = 64 * 1024
-        static let defaultApp = "알림펫"
+        static let defaultApp = "노티펫"
     }
 
     init(port: UInt16) {

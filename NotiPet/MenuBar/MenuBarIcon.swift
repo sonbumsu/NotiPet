@@ -31,7 +31,7 @@ enum MenuBarIcon {
             return true
         }
         image.isTemplate = true
-        image.accessibilityDescription = "알림펫"
+        image.accessibilityDescription = "노티펫"
         return image
     }
 }

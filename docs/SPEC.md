@@ -1,4 +1,4 @@
-# 알림펫 명세서
+# 노티펫 명세서
 
 > 사용법은 [README](../README.md)를 보세요. 이 문서는 무엇을 왜 어떻게 만들었는지 정리한 개발 명세서입니다.
 
@@ -44,7 +44,7 @@
 
 **기존에 이미 있는 펫 옵션** (그대로 유지): Name, Playing, Speed, Opacity, Scale(0.25×~4.0×), Always on Top, Click-Through, Lock Position, Start at Login.
 (Flip H/V는 설정 화면에서 뺐다. 회전으로 대신한다.)
-설정 저장 위치: `~/Library/Application Support/desktop-pet/pets.plist` → 알림펫에서는 `~/Library/Application Support/NotiPet/pets.plist`로 변경.
+설정 저장 위치: `~/Library/Application Support/desktop-pet/pets.plist` → 노티펫에서는 `~/Library/Application Support/NotiPet/pets.plist`로 변경.
 
 Windows 버전(`DesktopPet.Windows/`)은 사용하지 않는다. **macOS 전용.**
 
@@ -265,7 +265,7 @@ macOS는 **다른 앱의 알림을 읽는 공식 API를 제공하지 않는다.*
 ## 6. 프로젝트 구조
 
 ```
-알림펫/
+노티펫/
 ├── README.md
 ├── NotiPet/
 │   ├── App/                        # AppDelegate, main.swift, Info.plist          (desktop-pet)
