@@ -156,7 +156,9 @@ final class OverlayWindowController: NSWindowController {
     /// The animation continues running in the background while hidden.
     func setVisible(_ visible: Bool) {
         if visible {
-            window?.orderFront(nil)
+            // NotiPet is a menu-bar app and usually not the active app; plain orderFront would
+            // slot the window behind the active app's windows. Bring it to the front regardless.
+            window?.orderFrontRegardless()
         } else {
             window?.orderOut(nil)
         }
