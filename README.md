@@ -39,13 +39,23 @@
 
 ## 1. 준비물
 
-- **macOS 14 (Sonoma) 이상** (macOS 26 + Command Line Tools(Swift 6.4)에서 확인했어요. 그보다 오래된 환경은 아직 테스트하지 못했어요)
-- **Xcode Command Line Tools**: Xcode 앱은 필요 없어요.
-- 터미널 사용이 조금 필요해요. 명령어는 아래에 그대로 복사해서 붙여넣으면 돼요.
+- **macOS 14 (Sonoma) 이상**, Apple Silicon·Intel 맥 모두 지원 (macOS 26에서 확인했어요. 그보다 오래된 환경은 아직 테스트하지 못했어요)
+- 직접 빌드할 때만: **Xcode Command Line Tools** (Xcode 앱은 필요 없어요)와 약간의 터미널 사용
 
 ---
 
 ## 2. 설치
+
+### 가장 쉬운 방법: 내려받기
+
+1. [Releases](https://github.com/sonbumsu/NotiPet/releases/latest)에서 `NotiPet-x.x.x.zip`을 내려받아 압축을 풀어요.
+2. `NotiPet.app`을 **응용 프로그램** 폴더로 옮기고 열어요.
+3. **"Apple이 확인할 수 없습니다"** 경고가 뜨면: 경고 창을 닫고 **시스템 설정 → 개인정보 보호 및 보안** 아래쪽의 *"NotiPet이(가) 차단되었습니다"* 옆 **그래도 열기**를 눌러요.
+   (안 되면 터미널에서 `xattr -dr com.apple.quarantine /Applications/NotiPet.app` 실행 후 다시 열기)
+
+> Apple 개발자 인증을 받지 않은 무료 앱이라 처음 한 번은 직접 허용해야 해요. 새 버전으로 바꾸면 **손쉬운 사용** 권한을 다시 켜야 할 수 있어요.
+
+그다음은 [3. 처음 실행하면](#3-처음-실행하면)으로 넘어가면 돼요. 아래 ①~⑥은 코드를 받아 **직접 빌드**하는 방법이에요.
 
 ### ① Command Line Tools 설치 (처음 한 번)
 
