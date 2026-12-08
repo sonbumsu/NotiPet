@@ -45,6 +45,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         setupNotifications()
         setupReminders()
 
+        // 등대: 실행 기록·크래시 수집을 시작하고, 새 버전이 있는지 조용히 확인한다.
+        Updates.start()
+        Task { @MainActor [weak self] in
+            self?.menuBarController.availableRelease = try? await Lighthouse.checkForUpdate()
+        }
+
         // Build the installed-app name index (~0.1 s) now rather than on the first notification.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { _ = AppDirectory.names(for: "") }
     }

@@ -21,6 +21,8 @@ final class MenuBarController: NSObject {
     var nextAlarmText: () -> String? = { nil }
     var onRequestAccessibility: (() -> Void)?
     var recentMessages: () -> [PetMessage] = { [] }
+    /// 실행할 때 조용히 확인해서 찾은 새 버전 (있으면 메뉴 맨 위에 보여 준다)
+    var availableRelease: ReleaseInfo?
 
     // MARK: - Status Item
     private var statusItem: NSStatusItem!
@@ -61,6 +63,15 @@ final class MenuBarController: NSObject {
 
     private func showContextMenu(_ sender: NSStatusBarButton) {
         let menu = NSMenu()
+
+        // ── New version ───────────────────────────────────────────────────
+        if let release = availableRelease {
+            let item = NSMenuItem(title: "⬆️ 새 버전 \(release.version) 내려받기…",
+                                  action: #selector(showAvailableRelease), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+            menu.addItem(.separator())
+        }
 
         // ── Ringing alarms ────────────────────────────────────────────────
         let ringing = ringingAlarmCount()
@@ -204,6 +215,18 @@ final class MenuBarController: NSObject {
         recentItem.submenu = recentMenu
         menu.addItem(recentItem)
 
+        // ── Updates & stats ───────────────────────────────────────────────
+        menu.addItem(.separator())
+        let updateItem = NSMenuItem(title: "업데이트 확인…", action: #selector(checkForUpdates), keyEquivalent: "")
+        updateItem.target = self
+        menu.addItem(updateItem)
+
+        let statsItem = NSMenuItem(title: "익명 사용 통계 보내기", action: #selector(toggleCollection), keyEquivalent: "")
+        statsItem.target = self
+        statsItem.state = Lighthouse.isCollectionEnabled ? .on : .off
+        statsItem.toolTip = "실행 기록과 크래시 정보를 익명으로 보내 노티펫을 고치는 데 써요. 끄면 쌓인 기록도 지워요."
+        menu.addItem(statsItem)
+
         // ── Quit ──────────────────────────────────────────────────────────
         menu.addItem(.separator())
         menu.addItem(withTitle: "노티펫 종료",
@@ -246,6 +269,30 @@ final class MenuBarController: NSObject {
 
     @objc private func toggleKeepAwake() {
         SleepGuard.shared.toggleFromMenu()
+    }
+
+    @objc private func toggleCollection() {
+        Lighthouse.isCollectionEnabled.toggle()
+    }
+
+    @objc private func showAvailableRelease() {
+        if let release = availableRelease { Updates.presentNewVersion(release) }
+    }
+
+    @objc private func checkForUpdates() {
+        Task { @MainActor [weak self] in
+            do {
+                if let release = try await Lighthouse.checkForUpdate() {
+                    self?.availableRelease = release
+                    Updates.presentNewVersion(release)
+                } else {
+                    self?.availableRelease = nil
+                    Updates.presentUpToDate()
+                }
+            } catch {
+                Updates.presentCheckFailed(error)
+            }
+        }
     }
 
     @objc private func openNotificationSettings() {

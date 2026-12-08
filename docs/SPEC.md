@@ -267,8 +267,10 @@ macOS는 **다른 앱의 알림을 읽는 공식 API를 제공하지 않는다.*
 ```
 노티펫/
 ├── README.md
+├── Vendor/LighthouseSDK/          # 등대 SDK 복사본 (scripts/update-lighthouse.sh) (신규)
 ├── NotiPet/
 │   ├── App/                        # AppDelegate, main.swift, Info.plist          (desktop-pet)
+│   │   └── Updates.swift           # 등대 연동: 새 버전 알림창, SDK 설정            (신규)
 │   ├── Playback/                   # 애니메이션 디코더·재생                        (desktop-pet)
 │   ├── Utilities/                  # 북마크 (desktop-pet), 앱 이름 목록(AppDirectory),
 │   │                               # 알람시계 고양이 그림(AlarmCatArt) + 기본 펫 애니메이션        (수정)

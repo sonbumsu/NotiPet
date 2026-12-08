@@ -20,9 +20,16 @@ trap 'rm -rf "$STAGE"' EXIT
 APP="$STAGE/NotiPet.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
+# Compile a copy outside iCloud Drive: if iCloud touches a source file mid-build,
+# swiftc fails with "modified during the build". Vendor/LighthouseSDK is the 등대 SDK.
+SRC="$STAGE/src"
+mkdir -p "$SRC"
+ditto NotiPet "$SRC/NotiPet"
+ditto Vendor "$SRC/Vendor"
+
 BINARIES=()
 for ARCH in "${ARCHS[@]}"; do
-  find NotiPet -name '*.swift' -print0 | xargs -0 swiftc \
+  find "$SRC" -name '*.swift' -print0 | xargs -0 swiftc \
     -sdk "$SDK" -target "$ARCH-apple-macosx14.0" -O \
     -framework AppKit -framework AVFoundation -framework CoreGraphics \
     -framework ServiceManagement -framework Network -framework ApplicationServices -framework IOKit \

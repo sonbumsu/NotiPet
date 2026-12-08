@@ -34,6 +34,7 @@
 7. [메뉴바 메뉴 한눈에 보기](#7-메뉴바-메뉴-한눈에-보기)
 8. [문제 해결](#8-문제-해결)
 9. [삭제하기](#9-삭제하기)
+10. [새 버전 알림과 익명 사용 통계](#10-새-버전-알림과-익명-사용-통계)
 
 ---
 
@@ -382,6 +383,7 @@ npm run build && curl -X POST localhost:7777/say -d '{"app":"터미널","body":"
 
 | 메뉴 | 하는 일 |
 |---|---|
+| ⬆️ 새 버전 … 내려받기… | 새 버전이 나왔을 때만 보여요 |
 | ⏰ 알람 끄기 | 알람이 울리고 있을 때만 보여요 |
 | 펫 추가… | 파일을 골라 새 펫 만들기 |
 | 기본 펫 추가 (알람시계 고양이) | 파일 없이 기본 펫 만들기 |
@@ -394,6 +396,8 @@ npm run build && curl -X POST localhost:7777/say -d '{"app":"터미널","body":"
 | 다음 알람: … | 가장 가까운 알람 |
 | 뚜껑 닫아도 깨어 있기 | 뚜껑을 닫아도 맥이 잠들지 않게 → [6장](#켜-두고-자리를-비울-때-뚜껑-닫기-포함) |
 | 최근 알림 | 최근 10개 |
+| 업데이트 확인… | 새 버전이 있는지 바로 확인 |
+| 익명 사용 통계 보내기 | 켜기/끄기 → [10장](#10-새-버전-알림과-익명-사용-통계) |
 | 노티펫 종료 | |
 
 ---
@@ -454,6 +458,7 @@ osascript -e 'quit app "NotiPet"'
 rm -rf /Applications/NotiPet.app build/                     # 앱
 rm -rf ~/Library/Application\ Support/NotiPet               # 펫·알람 설정, 내 소리
 rm -rf ~/Library/Logs/NotiPet                               # 진단 로그
+rm -rf ~/Library/Application\ Support/com.sonbumsu.notipet  # 보내지 못한 사용 통계, 익명 설치 ID
 defaults delete com.sonbumsu.notipet                        # 알림 설정
 tccutil reset Accessibility com.sonbumsu.notipet            # 손쉬운 사용 권한
 security delete-identity -c "NotiPet Dev" ~/Library/Keychains/login.keychain-db      # 서명 인증서 (+ 키)
@@ -471,11 +476,23 @@ security delete-identity -c "AlarmPet Dev" ~/Library/Keychains/login.keychain-db
 
 ---
 
+## 10. 새 버전 알림과 익명 사용 통계
+
+노티펫은 직접 운영하는 서버([등대](https://github.com/sonbumsu/Deungdae))로 아래 정보만 보내요.
+
+- 새 버전 확인: 지금 버전, 칩 종류 (실행할 때와 메뉴의 **업데이트 확인…**)
+- 익명 사용 통계: 앱을 처음 켤 때 만드는 무작위 설치 ID, 앱·macOS 버전, 칩 종류, 실행 시각, 크래시 정보(macOS가 모아 주는 MetricKit 진단)
+
+이름·이메일·IP 기반 위치·화면·입력 내용, 그리고 펫이 말해 준 알림 내용은 보내지 않아요. 메뉴의 **익명 사용 통계 보내기**를 끄면 더 보내지 않고, 보내지 못하고 쌓여 있던 기록과 설치 ID도 지워요.
+
+---
+
 ## 개발자용
 
 ```bash
 ./build.sh          # 빌드
 ./test.sh           # 자동 테스트 (알람 시간 계산, 펫별 앱 필터, 저장 데이터 호환 등)
+./scripts/update-lighthouse.sh   # 등대 SDK 복사본(Vendor/LighthouseSDK) 갱신 — 직접 고치지 않아요
 ```
 
 ## 만든 것들
