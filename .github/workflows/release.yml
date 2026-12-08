@@ -1,0 +1,19 @@
+# 태그(v1.2.3)를 push하면 빌드 → GitHub 릴리스 → 등대 서버에 새 버전 등록.
+# 태그 없이 Actions에서 실행하면 빌드만 시험한다. 자세한 건 https://github.com/sonbumsu/Deungdae/blob/main/docs/RELEASE.md
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  release:
+    uses: sonbumsu/Deungdae/.github/workflows/release-app.yml@main
+    permissions:
+      contents: write
+    with:
+      build: ./build.sh release
+      asset: dist/NotiPet-*.zip
+    secrets:
+      lighthouse-admin-token: ${{ secrets.LIGHTHOUSE_ADMIN_TOKEN }}
