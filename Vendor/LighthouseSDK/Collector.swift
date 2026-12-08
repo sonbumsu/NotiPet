@@ -69,6 +69,34 @@ actor Collector {
         }
     }
 
+    #if os(macOS)
+    /// macOS 크래시 리포트에서 새 크래시를 대기열에 넣는다 (D3). 수집이 꺼져 있으면 넣지 않고 cursor만 넘긴다.
+    func collectCrashLogs(from source: CrashLogSource) {
+        let scan = source.scan(after: store.crashLogCursor(), now: now())
+        guard let newest = scan.newestModifiedAt else { return }
+        if isCollecting, !scan.entries.isEmpty {
+            do {
+                let installID = try store.installID()
+                for entry in scan.entries {
+                    var report = try CrashReport.fromDiagnostic(
+                        entry.json, kind: .crash, occurredAt: entry.occurredAt, installID: installID, currentApp: app)
+                    report.id = entry.id
+                    try store.saveCrash(report)
+                }
+            } catch {
+                // cursor를 넘기지 않는다 → 다음 실행 때 다시
+                log.error("크래시 리포트를 저장하지 못했어요: \(error.localizedDescription, privacy: .public)")
+                return
+            }
+        }
+        do {
+            try store.setCrashLogCursor(newest)
+        } catch {
+            log.error("크래시 리포트 위치를 저장하지 못했어요: \(error.localizedDescription, privacy: .public)")
+        }
+    }
+    #endif
+
     // MARK: 보내기
 
     enum FlushOutcome: Equatable, Sendable {

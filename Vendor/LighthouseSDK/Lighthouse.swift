@@ -70,18 +70,39 @@ public enum Lighthouse {
 
         let collector = runtime.collector
         Task.detached(priority: .utility) {
+            #if os(macOS)
+            // macOS: 크래시는 OS의 크래시 리포트에서, 멈춤은 MetricKit에서 (D3).
+            // 샌드박스 앱처럼 리포트 폴더를 읽을 수 없으면 크래시도 MetricKit에서 받는다.
+            let crashLogs = CrashLogSource.default(
+                executableName: ProcessInfo.processInfo.processName, bundleID: app.bundleID)
+            let readsCrashLogs = crashLogs.isAvailable
+            subscribeToMetricKit(collector: collector, app: app, includeCrashes: !readsCrashLogs)
+            await collector.recordLaunch()
+            if readsCrashLogs { await collector.collectCrashLogs(from: crashLogs) }
+            await collector.flush()
+            if readsCrashLogs {
+                // 바로 다시 켠 경우 OS가 이전 크래시의 리포트를 아직 쓰는 중일 수 있어 한 번 더 본다
+                try? await Task.sleep(for: .seconds(60))
+                await collector.collectCrashLogs(from: crashLogs)
+                await collector.flush()
+            }
+            #else
             #if canImport(MetricKit)
             // MetricKit 등록도 메인 스레드 밖에서 (실행 시간 측정: README의 "앱 실행 시간에 주는 영향")
-            subscribeToMetricKit(collector: collector, app: app)
+            subscribeToMetricKit(collector: collector, app: app, includeCrashes: true)
             #endif
             await collector.recordLaunch()
             await collector.flush()
+            #endif
         }
     }
 
     #if canImport(MetricKit)
-    private static func subscribeToMetricKit(collector: Collector, app: AppInfo) {
-        let source = MetricKitSource { diagnostics in
+    private static func subscribeToMetricKit(collector: Collector, app: AppInfo, includeCrashes: Bool) {
+        let source = MetricKitSource { received in
+            // 크래시를 리포트 파일에서 받는 중이면 MetricKit 크래시는 버린다 (같은 크래시를 두 번 세지 않게)
+            let diagnostics = includeCrashes ? received : received.filter { $0.kind == .hang }
+            guard !diagnostics.isEmpty else { return }
             Task.detached(priority: .utility) {
                 await collector.enqueue { installID in
                     diagnostics.compactMap {

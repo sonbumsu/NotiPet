@@ -16,6 +16,7 @@ struct QueuedEvent: Codable, Sendable, Equatable {
 /// <directory>/events.json         [QueuedEvent]
 /// <directory>/crashes/<id>.json   CrashReport 하나씩
 /// <directory>/collection-disabled 있으면 사용자가 수집을 끈 것
+/// <directory>/crash-log-cursor    마지막으로 훑은 macOS 크래시 리포트의 수정 시각 (ISO 8601)
 /// ```
 struct LocalStore: Sendable {
     /// 쌓아 둘 최대 개수. 오래 오프라인이어도 디스크를 계속 쓰지 않게 오래된 것부터 버린다.
@@ -38,6 +39,7 @@ struct LocalStore: Sendable {
     private var eventsURL: URL { directory.appendingPathComponent("events.json") }
     private var crashesDirectory: URL { directory.appendingPathComponent("crashes", isDirectory: true) }
     private var disabledMarkerURL: URL { directory.appendingPathComponent("collection-disabled") }
+    private var crashLogCursorURL: URL { directory.appendingPathComponent("crash-log-cursor") }
 
     // MARK: 수집 끄기
 
@@ -59,6 +61,20 @@ struct LocalStore: Sendable {
         try removeIfExists(installIDURL)
         try removeIfExists(eventsURL)
         try removeIfExists(crashesDirectory)
+    }
+
+    // MARK: macOS 크래시 리포트 cursor
+
+    /// 수집을 꺼도 지우지 않는다: 꺼져 있던 동안의 크래시를 나중에 켰을 때 보내지 않게.
+    func crashLogCursor() -> Date? {
+        guard let data = try? Data(contentsOf: crashLogCursorURL) else { return nil }
+        let text = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        return try? Date(text, strategy: Date.ISO8601FormatStyle(includingFractionalSeconds: true))
+    }
+
+    func setCrashLogCursor(_ date: Date) throws {
+        try write(Data(date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)).utf8),
+                  to: crashLogCursorURL)
     }
 
     // MARK: 설치 ID

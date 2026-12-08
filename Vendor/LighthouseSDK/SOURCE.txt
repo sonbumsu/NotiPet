@@ -1,1 +1,1 @@
-Deungdae 400b88e 의 Packages/LighthouseSDK/Sources/LighthouseSDK 복사본. 직접 고치지 말고 scripts/update-lighthouse.sh 로 다시 복사한다.
+Deungdae 65df80b 의 Packages/LighthouseSDK/Sources/LighthouseSDK 복사본. 직접 고치지 말고 scripts/update-lighthouse.sh 로 다시 복사한다.
